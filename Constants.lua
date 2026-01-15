@@ -365,7 +365,7 @@ ReagentFiller.DEFAULT_SETTINGS = {
 }
 ReagentFiller.options = {
     type = "group",
-    name = "|cFFFFD700ReagentFiller|r |cFFFFFFFFv" .. addonVersion .. "|r",
+    name = "|cFFFFD700ReagentFiller|r |cFFFFFFFFv" .. (addonVersion or "Unknown") .. "|r",
     handler = ReagentFiller,
     args = {
         general = {
