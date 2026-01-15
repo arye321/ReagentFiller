@@ -58,7 +58,19 @@ function ReagentFiller:CreateSubCategoryOptions(t_itemType, t_itemData)
         local _, _, _, _, lvl = self:GetItemInfo(itemID)
         local nameWithLevel = itemName .. (lvl and lvl ~= 0 and " (Level " .. lvl .. ")" or "")
 
-        if(itemData.version == nil or itemData.version == WOW_PROJECT_ID) then
+        local itemVersion = itemData.version
+        local isCompatible = not itemVersion or itemVersion == WOW_PROJECT_ID
+        
+        -- Handle backward compatibility for TBC and Wrath
+        if not isCompatible then
+            if WOW_PROJECT_ID == (WOW_PROJECT_BURNING_CRUSADE_CLASSIC or 2) then
+                isCompatible = (itemVersion == (WOW_PROJECT_CLASSIC or 1))
+            elseif WOW_PROJECT_ID == (WOW_PROJECT_WRATH_CLASSIC or 5) then
+                isCompatible = (itemVersion == (WOW_PROJECT_CLASSIC or 1) or itemVersion == (WOW_PROJECT_BURNING_CRUSADE_CLASSIC or 2))
+            end
+        end
+
+        if isCompatible then
             local args = {
                 type = "group",
                 name = nameWithLevel,
@@ -326,7 +338,18 @@ function ReagentFiller:CreateHunterOptions(categoryArgs, categoryTable)
                     values = function()
                         local itemValues = {}
                         for id, data in pairs(subCategoryTable) do
-                            if((id ~= "fillQuiver" and id ~= "fillQuiverID") and (data.version == nil or data.version == WOW_PROJECT_ID)) then
+                            local itemVersion = data.version
+                            local isCompatible = not itemVersion or itemVersion == WOW_PROJECT_ID
+                            
+                            if not isCompatible then
+                                if WOW_PROJECT_ID == (WOW_PROJECT_BURNING_CRUSADE_CLASSIC or 2) then
+                                    isCompatible = (itemVersion == (WOW_PROJECT_CLASSIC or 1))
+                                elseif WOW_PROJECT_ID == (WOW_PROJECT_WRATH_CLASSIC or 11) then
+                                    isCompatible = (itemVersion == (WOW_PROJECT_CLASSIC or 1) or itemVersion == (WOW_PROJECT_BURNING_CRUSADE_CLASSIC or 2))
+                                end
+                            end
+
+                            if((id ~= "fillQuiver" and id ~= "fillQuiverID") and isCompatible) then
                                 itemValues[id] =  self:GetItemNameWithLevel(id)
                             end
                         end
